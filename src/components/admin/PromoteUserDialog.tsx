@@ -31,8 +31,15 @@ import {
 import { toast } from "sonner"
 import { promoteToAdmin } from "@/lib/actions/admin"
 
+// Shape returned by /api/users/search
+interface PromotableUser {
+  id: string
+  display_name: string | null
+  email?: string
+}
+
 interface PromoteUserDialogProps {
-  user?: any // If user is provided, pre-fill the form
+  user?: PromotableUser // If user is provided, pre-fill the form
   children: React.ReactNode
 }
 
@@ -40,9 +47,9 @@ export default function PromoteUserDialog({ user, children }: PromoteUserDialogP
   const [open, setOpen] = useState(false)
   const [isPromoting, setIsPromoting] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
-  const [selectedUser, setSelectedUser] = useState<any>(user || null)
+  const [selectedUser, setSelectedUser] = useState<PromotableUser | null>(user || null)
   const [selectedRole, setSelectedRole] = useState<'admin' | 'super_admin'>('admin')
-  const [searchResults, setSearchResults] = useState<any[]>([])
+  const [searchResults, setSearchResults] = useState<PromotableUser[]>([])
   const [isSearching, setIsSearching] = useState(false)
 
   const handleSearch = async () => {
@@ -98,7 +105,7 @@ export default function PromoteUserDialog({ user, children }: PromoteUserDialogP
     }
   }
 
-  const handleUserSelect = (user: any) => {
+  const handleUserSelect = (user: PromotableUser) => {
     setSelectedUser(user)
     setSearchQuery("")
     setSearchResults([])

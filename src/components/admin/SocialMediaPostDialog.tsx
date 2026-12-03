@@ -30,12 +30,25 @@ import Image from "next/image"
 import { createSocialMediaPost, postToSocialMediaPlatform } from "@/lib/actions/social-media"
 
 interface SocialMediaPostDialogProps {
-  listing: any
+  listing: {
+    id: string
+    title: string
+    description: string | null
+    make: string | null
+    model: string | null
+    year: string | null
+    price: number | null
+    currency: string
+    parish: string | null
+    images: unknown
+  }
   children: React.ReactNode
 }
 
 export default function SocialMediaPostDialog({ listing, children }: SocialMediaPostDialogProps) {
   const [open, setOpen] = useState(false)
+  const previewImage =
+    Array.isArray(listing.images) && typeof listing.images[0] === "string" ? listing.images[0] : null
   const [isPosting, setIsPosting] = useState(false)
   const [selectedPlatforms, setSelectedPlatforms] = useState({
     facebook: false,
@@ -170,9 +183,9 @@ ${location}
             <h3 className="font-medium text-gray-900 mb-2">Listing Preview</h3>
             <div className="flex space-x-3">
               <div className="w-16 h-16 bg-gray-200 rounded-lg overflow-hidden flex-shrink-0">
-                {listing.images && listing.images.length > 0 ? (
+                {previewImage ? (
                   <Image
-                    src={listing.images[0]}
+                    src={previewImage}
                     alt={listing.title}
                     width={64}
                     height={64}

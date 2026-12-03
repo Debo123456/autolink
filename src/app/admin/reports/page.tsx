@@ -30,7 +30,7 @@ interface AdminReportsPageProps {
   }
 }
 
-async function getReports(searchParams: any) {
+async function getReports(searchParams: AdminReportsPageProps["searchParams"]) {
   const supabase = await createClient()
   const page = parseInt(searchParams.page || '1')
   const limit = 20
@@ -171,8 +171,8 @@ export default async function AdminReportsPage({ searchParams }: AdminReportsPag
             </div>
           ) : (
             <div className="space-y-4">
-              {reports.map((report: any) => {
-                const severity = getReportSeverity(report.reason)
+              {reports.map((report) => {
+                const severity = getReportSeverity(report.reason ?? "")
                 const SeverityIcon = severity.icon
                 
                 return (

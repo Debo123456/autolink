@@ -26,7 +26,7 @@ interface AdminUsersPageProps {
   }
 }
 
-async function getUsers(searchParams: any) {
+async function getUsers(searchParams: AdminUsersPageProps["searchParams"]) {
   const supabase = await createClient()
   const page = parseInt(searchParams.page || '1')
   const limit = 20
@@ -62,7 +62,14 @@ async function getUsers(searchParams: any) {
   }
 }
 
-function getUserStats(user: any) {
+// Embedded count aggregates from the profiles query, e.g. listings(count)
+interface UserCounts {
+  listings?: { count: number }[]
+  comments?: { count: number }[]
+  reports?: { count: number }[]
+}
+
+function getUserStats(user: UserCounts) {
   const listingsCount = user.listings?.[0]?.count || 0
   const commentsCount = user.comments?.[0]?.count || 0
   const reportsCount = user.reports?.[0]?.count || 0
@@ -129,7 +136,7 @@ export default async function AdminUsersPage({ searchParams }: AdminUsersPagePro
             </div>
           ) : (
             <div className="space-y-4">
-              {users.map((user: any) => {
+              {users.map((user) => {
                 const stats = getUserStats(user)
                 return (
                   <div key={user.id} className="border rounded-lg p-4 hover:bg-gray-50 transition-colors">
@@ -137,7 +144,7 @@ export default async function AdminUsersPage({ searchParams }: AdminUsersPagePro
                       <div className="flex items-center space-x-4">
                         {/* Avatar */}
                         <Avatar className="h-12 w-12">
-                          <AvatarImage src={user.avatar_url} alt={user.display_name} />
+                          <AvatarImage src={user.avatar_url ?? undefined} alt={user.display_name ?? "User"} />
                           <AvatarFallback>
                             {user.display_name?.charAt(0)?.toUpperCase() || 'U'}
                           </AvatarFallback>

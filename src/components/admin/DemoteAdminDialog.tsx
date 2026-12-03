@@ -22,7 +22,11 @@ import { toast } from "sonner"
 import { demoteAdmin } from "@/lib/actions/admin"
 
 interface DemoteAdminDialogProps {
-  user: any
+  user: {
+    id: string
+    display_name: string | null
+    role: string | null
+  }
   children: React.ReactNode
 }
 
@@ -114,9 +118,9 @@ export default function DemoteAdminDialog({ user, children }: DemoteAdminDialogP
                   {user.display_name || 'Unnamed User'}
                 </h3>
                 <div className="flex items-center space-x-2 mt-1">
-                  {getRoleIcon(user.role)}
+                  {getRoleIcon(user.role ?? "user")}
                   <span className="text-sm text-gray-600">
-                    Current: {getRoleName(user.role)}
+                    Current: {getRoleName(user.role ?? "user")}
                   </span>
                 </div>
               </div>
@@ -127,7 +131,7 @@ export default function DemoteAdminDialog({ user, children }: DemoteAdminDialogP
           <div className="text-sm text-gray-600">
             <p>Are you sure you want to demote this user?</p>
             <p className="mt-1">
-              They will be changed from <strong>{getRoleName(user.role)}</strong> to <strong>User</strong>.
+              They will be changed from <strong>{getRoleName(user.role ?? "user")}</strong> to <strong>User</strong>.
             </p>
           </div>
         </div>

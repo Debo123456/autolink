@@ -3,6 +3,7 @@
 import { createClient } from "@/lib/supabase-server"
 import { revalidatePath } from "next/cache"
 import { isAdmin } from "./admin"
+import type { Database } from "@/types/database"
 
 export interface SocialMediaPostData {
   listing_id: string
@@ -70,9 +71,9 @@ export async function createSocialMediaPost(data: SocialMediaPostData) {
 
 // Update social media post status
 export async function updateSocialMediaPostStatus(
-  postId: string, 
+  postId: string,
   status: 'pending' | 'posted' | 'failed' | 'scheduled',
-  postId?: string,
+  externalPostId?: string,
   errorMessage?: string
 ) {
   const supabase = await createClient()
@@ -90,13 +91,13 @@ export async function updateSocialMediaPostStatus(
   }
 
   // Update the post status
-  const updateData: any = {
+  const updateData: Database["public"]["Tables"]["social_media_posts"]["Update"] = {
     status,
     updated_at: new Date().toISOString()
   }
 
-  if (status === 'posted' && postId) {
-    updateData.post_id = postId
+  if (status === 'posted' && externalPostId) {
+    updateData.post_id = externalPostId
     updateData.posted_at = new Date().toISOString()
   }
 

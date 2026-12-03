@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation"
-import { getCurrentUserWithProfile } from "@/lib/actions/auth"
+import { getCurrentUserWithProfile } from "@/lib/auth-utils"
 import { isAdmin } from "@/lib/actions/admin"
 import AdminNavbar from "@/components/admin/AdminNavbar"
 

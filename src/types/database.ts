@@ -6,6 +6,11 @@ export type Json =
   | { [key: string]: Json | undefined }
   | Json[]
 
+// Defined in supabase/admin-role-migration.sql
+export type UserRole = 'user' | 'admin' | 'super_admin'
+export type SocialPlatform = 'facebook' | 'instagram' | 'twitter' | 'linkedin'
+export type SocialPostStatus = 'pending' | 'posted' | 'failed' | 'scheduled'
+
 export interface Database {
   public: {
     Tables: {
@@ -15,6 +20,7 @@ export interface Database {
           display_name: string | null
           avatar_url: string | null
           parish: string | null
+          role: UserRole | null
           created_at: string
         }
         Insert: {
@@ -22,6 +28,7 @@ export interface Database {
           display_name?: string | null
           avatar_url?: string | null
           parish?: string | null
+          role?: UserRole | null
           created_at?: string
         }
         Update: {
@@ -29,6 +36,7 @@ export interface Database {
           display_name?: string | null
           avatar_url?: string | null
           parish?: string | null
+          role?: UserRole | null
           created_at?: string
         }
         Relationships: []
@@ -201,6 +209,59 @@ export interface Database {
             foreignKeyName: "reports_reporter_id_fkey"
             columns: ["reporter_id"]
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      // Defined in supabase/social-media-schema.sql
+      social_media_posts: {
+        Row: {
+          id: string
+          listing_id: string
+          platform: SocialPlatform
+          post_id: string | null
+          content: string
+          hashtags: string | null
+          scheduled_at: string | null
+          posted_at: string | null
+          status: SocialPostStatus | null
+          error_message: string | null
+          created_at: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          id?: string
+          listing_id: string
+          platform: SocialPlatform
+          post_id?: string | null
+          content: string
+          hashtags?: string | null
+          scheduled_at?: string | null
+          posted_at?: string | null
+          status?: SocialPostStatus | null
+          error_message?: string | null
+          created_at?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          id?: string
+          listing_id?: string
+          platform?: SocialPlatform
+          post_id?: string | null
+          content?: string
+          hashtags?: string | null
+          scheduled_at?: string | null
+          posted_at?: string | null
+          status?: SocialPostStatus | null
+          error_message?: string | null
+          created_at?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_media_posts_listing_id_fkey"
+            columns: ["listing_id"]
+            referencedRelation: "listings"
             referencedColumns: ["id"]
           }
         ]

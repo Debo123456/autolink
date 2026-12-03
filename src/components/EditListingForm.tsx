@@ -32,11 +32,11 @@ interface EditListingFormProps {
     make: string | null
     model: string | null
     year: string | null
-    condition: string | null
+    condition: ListingFormData["condition"] | null
     price: number | null
     currency: string
     parish: string | null
-    images: any
+    images: unknown
   }
 }
 
@@ -50,7 +50,7 @@ export default function EditListingForm({ listing }: EditListingFormProps) {
     formState: { errors },
     setValue,
     watch,
-  } = useForm<ListingFormData>({
+  } = useForm({
     resolver: zodResolver(listingFormSchema),
     defaultValues: {
       title: listing.title,
