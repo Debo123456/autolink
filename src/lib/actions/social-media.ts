@@ -70,9 +70,9 @@ export async function createSocialMediaPost(data: SocialMediaPostData) {
 
 // Update social media post status
 export async function updateSocialMediaPostStatus(
-  postId: string, 
+  postId: string,
   status: 'pending' | 'posted' | 'failed' | 'scheduled',
-  postId?: string,
+  externalPostId?: string,
   errorMessage?: string
 ) {
   const supabase = await createClient()
@@ -95,8 +95,8 @@ export async function updateSocialMediaPostStatus(
     updated_at: new Date().toISOString()
   }
 
-  if (status === 'posted' && postId) {
-    updateData.post_id = postId
+  if (status === 'posted' && externalPostId) {
+    updateData.post_id = externalPostId
     updateData.posted_at = new Date().toISOString()
   }
 
