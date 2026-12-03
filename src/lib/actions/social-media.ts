@@ -3,6 +3,7 @@
 import { createClient } from "@/lib/supabase-server"
 import { revalidatePath } from "next/cache"
 import { isAdmin } from "./admin"
+import type { Database } from "@/types/database"
 
 export interface SocialMediaPostData {
   listing_id: string
@@ -90,7 +91,7 @@ export async function updateSocialMediaPostStatus(
   }
 
   // Update the post status
-  const updateData: any = {
+  const updateData: Database["public"]["Tables"]["social_media_posts"]["Update"] = {
     status,
     updated_at: new Date().toISOString()
   }

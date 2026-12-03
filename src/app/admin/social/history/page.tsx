@@ -25,6 +25,7 @@ import {
 import Link from "next/link"
 import Image from "next/image"
 import { formatDistanceToNow } from "date-fns"
+import type { SocialPlatform, SocialPostStatus } from "@/types/database"
 import { deleteSocialMediaPost } from "@/lib/actions/social-media"
 
 interface SocialMediaHistoryPageProps {
@@ -35,7 +36,7 @@ interface SocialMediaHistoryPageProps {
   }
 }
 
-async function getSocialMediaPosts(searchParams: any) {
+async function getSocialMediaPosts(searchParams: SocialMediaHistoryPageProps["searchParams"]) {
   const supabase = await createClient()
   const page = parseInt(searchParams.page || '1')
   const limit = 20
@@ -53,11 +54,11 @@ async function getSocialMediaPosts(searchParams: any) {
 
   // Apply filters
   if (searchParams.platform && searchParams.platform !== 'all') {
-    query = query.eq('platform', searchParams.platform)
+    query = query.eq('platform', searchParams.platform as SocialPlatform)
   }
 
   if (searchParams.status && searchParams.status !== 'all') {
-    query = query.eq('status', searchParams.status)
+    query = query.eq('status', searchParams.status as SocialPostStatus)
   }
 
   const { data: posts, error, count } = await query
@@ -188,7 +189,7 @@ export default async function SocialMediaHistoryPage({ searchParams }: SocialMed
             </div>
           ) : (
             <div className="space-y-4">
-              {posts.map((post: any) => (
+              {posts.map((post) => (
                 <div key={post.id} className="border rounded-lg p-4 hover:bg-gray-50 transition-colors">
                   <div className="flex items-start justify-between">
                     <div className="flex space-x-4 flex-1">
@@ -204,7 +205,7 @@ export default async function SocialMediaHistoryPage({ searchParams }: SocialMed
                             {post.listings?.title || 'Unknown Listing'}
                           </h3>
                           <div className="flex items-center space-x-2 ml-4">
-                            {getStatusBadge(post.status)}
+                            {getStatusBadge(post.status ?? 'pending')}
                           </div>
                         </div>
                         
@@ -221,7 +222,7 @@ export default async function SocialMediaHistoryPage({ searchParams }: SocialMed
                         <div className="flex items-center space-x-4 text-sm text-gray-500">
                           <span className="flex items-center">
                             <Calendar className="h-3 w-3 mr-1" />
-                            Created {formatDistanceToNow(new Date(post.created_at), { addSuffix: true })}
+                            Created {post.created_at ? formatDistanceToNow(new Date(post.created_at), { addSuffix: true }) : '—'}
                           </span>
                           {post.posted_at && (
                             <>

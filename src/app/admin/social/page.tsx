@@ -32,13 +32,13 @@ interface AdminSocialPageProps {
   }
 }
 
-async function getListingsForSocial(searchParams: any) {
+async function getListingsForSocial(searchParams: AdminSocialPageProps["searchParams"]) {
   const supabase = await createClient()
   const page = parseInt(searchParams.page || '1')
   const limit = 20
   const offset = (page - 1) * limit
 
-  let query = supabase
+  const query = supabase
     .from('listings')
     .select(`
       id, title, description, listing_type, price, currency, parish, 
@@ -80,7 +80,11 @@ function getListingTypeBadge(type: string) {
   }
 }
 
-function getSocialMediaStatus(listing: any) {
+function firstImage(images: unknown): string | null {
+  return Array.isArray(images) && typeof images[0] === "string" ? images[0] : null
+}
+
+function getSocialMediaStatus(listing: unknown) {
   // This would check if the listing has been posted to social media
   // For now, we'll simulate some statuses
   const hasFacebookPost = Math.random() > 0.7
@@ -222,8 +226,9 @@ export default async function AdminSocialPage({ searchParams }: AdminSocialPageP
             </div>
           ) : (
             <div className="space-y-4">
-              {listings.map((listing: any) => {
+              {listings.map((listing) => {
                 const socialStatus = getSocialMediaStatus(listing)
+                const imageUrl = firstImage(listing.images)
                 
                 return (
                   <div key={listing.id} className="border rounded-lg p-4 hover:bg-gray-50 transition-colors">
@@ -231,9 +236,9 @@ export default async function AdminSocialPage({ searchParams }: AdminSocialPageP
                       <div className="flex space-x-4 flex-1">
                         {/* Image */}
                         <div className="w-20 h-20 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
-                          {listing.images && listing.images.length > 0 ? (
+                          {imageUrl ? (
                             <Image
-                              src={listing.images[0]}
+                              src={imageUrl}
                               alt={listing.title}
                               width={80}
                               height={80}

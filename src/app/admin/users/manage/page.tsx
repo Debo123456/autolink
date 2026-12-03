@@ -24,6 +24,7 @@ import {
   Crown
 } from "lucide-react"
 import { formatDistanceToNow } from "date-fns"
+import type { UserRole } from "@/types/database"
 import PromoteUserDialog from "@/components/admin/PromoteUserDialog"
 import DemoteAdminDialog from "@/components/admin/DemoteAdminDialog"
 
@@ -35,7 +36,7 @@ interface AdminUserManagePageProps {
   }
 }
 
-async function getUsersForManagement(searchParams: any) {
+async function getUsersForManagement(searchParams: AdminUserManagePageProps["searchParams"]) {
   const supabase = await createClient()
   const page = parseInt(searchParams.page || '1')
   const limit = 20
@@ -57,7 +58,7 @@ async function getUsersForManagement(searchParams: any) {
 
   // Apply role filter
   if (searchParams.role && searchParams.role !== 'all') {
-    query = query.eq('role', searchParams.role)
+    query = query.eq('role', searchParams.role as UserRole)
   }
 
   const { data: users, error, count } = await query
@@ -88,7 +89,14 @@ function getRoleBadge(role: string) {
   }
 }
 
-function getUserStats(user: any) {
+// Embedded count aggregates from the profiles query, e.g. listings(count)
+interface UserCounts {
+  listings?: { count: number }[]
+  comments?: { count: number }[]
+  reports?: { count: number }[]
+}
+
+function getUserStats(user: UserCounts) {
   const listingsCount = user.listings?.[0]?.count || 0
   const commentsCount = user.comments?.[0]?.count || 0
   
@@ -181,7 +189,7 @@ export default async function AdminUserManagePage({ searchParams }: AdminUserMan
             </div>
           ) : (
             <div className="space-y-4">
-              {users.map((user: any) => {
+              {users.map((user) => {
                 const stats = getUserStats(user)
                 
                 return (
@@ -190,7 +198,7 @@ export default async function AdminUserManagePage({ searchParams }: AdminUserMan
                       <div className="flex items-center space-x-4">
                         {/* Avatar */}
                         <Avatar className="h-12 w-12">
-                          <AvatarImage src={user.avatar_url} alt={user.display_name} />
+                          <AvatarImage src={user.avatar_url ?? undefined} alt={user.display_name ?? "User"} />
                           <AvatarFallback>
                             {user.display_name?.charAt(0)?.toUpperCase() || 'U'}
                           </AvatarFallback>
@@ -202,7 +210,7 @@ export default async function AdminUserManagePage({ searchParams }: AdminUserMan
                             <h3 className="font-medium text-gray-900 truncate">
                               {user.display_name || 'Unnamed User'}
                             </h3>
-                            {getRoleBadge(user.role)}
+                            {getRoleBadge(user.role ?? 'user')}
                           </div>
                           
                           <div className="flex items-center space-x-4 text-sm text-gray-500 mb-2">
