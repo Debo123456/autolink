@@ -343,7 +343,7 @@ export async function demoteAdmin(userId: string) {
     return { success: false, error: "User not found" }
   }
 
-  if (!['admin', 'super_admin'].includes(targetProfile.role)) {
+  if (targetProfile.role !== 'admin' && targetProfile.role !== 'super_admin') {
     return { success: false, error: "User is not an admin" }
   }
 
