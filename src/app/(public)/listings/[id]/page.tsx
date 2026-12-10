@@ -18,6 +18,8 @@ import ShareButton from "@/components/ShareButton"
 import EditListingDialog from "@/components/EditListingDialog"
 import MarkSoldDialog from "@/components/MarkSoldDialog"
 import StatusBadge from "@/components/StatusBadge"
+import type { Metadata } from "next"
+import { toMetaDescription } from "@/lib/site"
 
 interface PageProps {
   params: Promise<{ id: string }>
@@ -356,6 +358,61 @@ function ListingDetailsSkeleton() {
       </div>
     </div>
   )
+}
+
+function buildListingDescription(listing: Pick<ListingWithProfile, 'description' | 'listing_type' | 'make' | 'model' | 'year' | 'condition' | 'parish' | 'price' | 'currency'>): string {
+  if (listing.description && listing.description.trim()) {
+    return toMetaDescription(listing.description)
+  }
+  const vehicle = [listing.year, listing.make, listing.model].filter(Boolean).join(' ')
+  const parts = [
+    listing.listing_type === 'need' ? 'Wanted' : 'For sale',
+    vehicle ? `for ${vehicle}` : null,
+    listing.condition ? `Condition: ${listing.condition}.` : null,
+    listing.price != null ? `Price: ${listing.currency} ${listing.price.toLocaleString('en-US')}.` : null,
+    listing.parish ? `Located in ${listing.parish}.` : null,
+  ].filter(Boolean)
+  return toMetaDescription(parts.join(' '))
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { id } = await params
+  const supabase = await createClient()
+  const { data: listing } = await supabase
+    .from('listings')
+    .select('id, title, description, listing_type, price, currency, parish, make, model, year, condition, images')
+    .eq('id', id)
+    .single()
+
+  if (!listing) {
+    return { title: 'Listing not found', robots: { index: false, follow: false } }
+  }
+
+  const path = `/listings/${listing.id}`
+  const description = buildListingDescription(listing)
+  const images = Array.isArray(listing.images)
+    ? (listing.images as unknown[]).filter((src): src is string => typeof src === 'string').slice(0, 4)
+    : []
+  const title = listing.listing_type === 'need' ? `Wanted: ${listing.title}` : listing.title
+
+  return {
+    title,
+    description,
+    alternates: { canonical: path },
+    openGraph: {
+      type: 'website',
+      url: path,
+      title,
+      description,
+      images: images.map((url) => ({ url, alt: listing.title })),
+    },
+    twitter: {
+      card: images.length > 0 ? 'summary_large_image' : 'summary',
+      title,
+      description,
+      images,
+    },
+  }
 }
 
 export default async function ListingDetailsPage({ params }: PageProps) {

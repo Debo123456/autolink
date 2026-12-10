@@ -1,4 +1,5 @@
 import { Suspense } from "react"
+import type { Metadata } from "next"
 import { createClient } from "@/lib/supabase-server"
 import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -13,6 +14,11 @@ import FavoriteBadge from "@/components/FavoriteBadge"
 import EmptyState from "@/components/EmptyState"
 import ShareButton from "@/components/ShareButton"
 import StatusBadge from "@/components/StatusBadge"
+
+// Filtered views (?search=, ?parish=, ...) point back to the unfiltered page.
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+}
 
 interface SearchParams extends ListingFilterParams {
   favorites?: string
