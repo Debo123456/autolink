@@ -61,6 +61,12 @@ export interface CommentWithProfile extends Comment {
 }
 
 // Zod validation schemas
+
+// react-hook-form's `valueAsNumber` turns an empty number input into NaN.
+// Treat NaN as "not given" so optional number fields can be left blank.
+const nanToUndefined = (value: number | undefined) =>
+  Number.isNaN(value) ? undefined : value
+
 export const listingFormSchema = z.object({
   listing_type: z.enum(['have', 'need'], {
     message: 'Please select a listing type',
@@ -75,8 +81,8 @@ export const listingFormSchema = z.object({
   model: z.string().optional(),
   year: z.string().optional(),
   condition: z.enum(['new', 'used', 'refurb']).optional(),
-  price: z.number()
-    .min(0, 'Price must be positive')
+  price: z
+    .preprocess(nanToUndefined, z.number().min(0, 'Price must be positive').optional())
     .optional(),
   currency: z.string().default('JMD').optional(),
   parish: z.string().optional(),
@@ -87,8 +93,8 @@ export const commentFormSchema = z.object({
   message: z.string()
     .min(1, 'Message is required')
     .max(1000, 'Message must be no more than 1000 characters'),
-  price_offer: z.number()
-    .min(0, 'Price offer must be positive')
+  price_offer: z
+    .preprocess(nanToUndefined, z.number().min(0, 'Price offer must be positive').optional())
     .optional(),
 })
 
