@@ -20,6 +20,7 @@ import MarkSoldDialog from "@/components/MarkSoldDialog"
 import StatusBadge from "@/components/StatusBadge"
 import type { Metadata } from "next"
 import { toMetaDescription } from "@/lib/site"
+import { buildListingBreadcrumbJsonLd, buildListingProductJsonLd, serializeJsonLd } from "@/lib/structured-data"
 
 interface PageProps {
   params: Promise<{ id: string }>
@@ -427,8 +428,18 @@ export default async function ListingDetailsPage({ params }: PageProps) {
 
   const isOwner = currentUser.user?.id === listing.user_id
 
+  const productJsonLd = buildListingProductJsonLd(listing)
+  const jsonLd = [
+    ...(productJsonLd ? [productJsonLd] : []),
+    buildListingBreadcrumbJsonLd(listing),
+  ]
+
   return (
     <div className="min-h-screen bg-background">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+      />
       <div className="container mx-auto px-4 py-8 max-w-6xl">
         <Suspense fallback={<ListingDetailsSkeleton />}>
           <ListingDetailsContent 
