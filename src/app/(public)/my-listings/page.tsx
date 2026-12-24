@@ -8,6 +8,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { Plus, Edit, Trash2 } from "lucide-react"
 import EmptyState from "@/components/EmptyState"
+import ListingsLoadError from "@/components/ListingsLoadError"
 import ShareButton from "@/components/ShareButton"
 import StatusBadge from "@/components/StatusBadge"
 import DeleteListingDialog from "@/components/DeleteListingDialog"
@@ -17,6 +18,7 @@ interface MyListingsPageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }
 
+/** Returns null when loading failed, so callers can tell a failure from "no listings". */
 async function getMyListings() {
   const supabase = await createClient()
   
@@ -39,7 +41,7 @@ async function getMyListings() {
 
   if (listingsError) {
     console.error('Error fetching my listings:', listingsError)
-    return []
+    return null
   }
 
   return listings || []
@@ -90,6 +92,10 @@ function MyListingsList() {
 
 async function MyListingsContent() {
   const listings = await getMyListings()
+
+  if (!listings) {
+    return <ListingsLoadError title="We couldn't load your listings right now" />
+  }
 
   if (listings.length === 0) {
     return (

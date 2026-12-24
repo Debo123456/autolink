@@ -1,11 +1,11 @@
 "use client"
 
 import { isValidElement, type ReactElement } from "react"
-import { Search, Filter, MessageCircle, Package } from "lucide-react"
+import { AlertCircle, Search, Filter, MessageCircle, Package } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 interface EmptyStateProps {
-  icon: "search" | "filter" | "message" | "package"
+  icon: "search" | "filter" | "message" | "package" | "error"
   title: string
   description: string
   // Either a button spec, or a ready-made element (e.g. a <Link> wrapping a <Button>)
@@ -23,6 +23,7 @@ const iconMap = {
   filter: Filter,
   message: MessageCircle,
   package: Package,
+  error: AlertCircle,
 }
 
 export default function EmptyState({ 
