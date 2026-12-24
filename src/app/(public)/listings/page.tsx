@@ -14,12 +14,18 @@ import FavoriteBadge from "@/components/FavoriteBadge"
 import EmptyState from "@/components/EmptyState"
 import ShareButton from "@/components/ShareButton"
 import StatusBadge from "@/components/StatusBadge"
+import { buildShareMetadata } from "@/lib/site"
+
+const PAGE_TITLE = "Browse auto parts listings"
+const PAGE_DESCRIPTION =
+  "Browse auto parts for sale and parts wanted. Search by part or vehicle, and filter by parish and price."
 
 // Filtered views (?search=, ?parish=, ...) point back to the unfiltered page.
 export const metadata: Metadata = {
-  title: "Browse auto parts listings",
-  description: "Browse auto parts for sale and parts wanted. Search by part or vehicle, and filter by parish and price.",
+  title: PAGE_TITLE,
+  description: PAGE_DESCRIPTION,
   alternates: { canonical: "/listings" },
+  ...buildShareMetadata({ title: PAGE_TITLE, description: PAGE_DESCRIPTION, path: "/listings" }),
 }
 
 interface SearchParams extends ListingFilterParams {

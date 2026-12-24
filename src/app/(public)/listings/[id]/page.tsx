@@ -19,7 +19,7 @@ import EditListingDialog from "@/components/EditListingDialog"
 import MarkSoldDialog from "@/components/MarkSoldDialog"
 import StatusBadge from "@/components/StatusBadge"
 import type { Metadata } from "next"
-import { toMetaDescription } from "@/lib/site"
+import { buildShareMetadata, toMetaDescription } from "@/lib/site"
 import { buildListingBreadcrumbJsonLd, buildListingProductJsonLd, serializeJsonLd } from "@/lib/structured-data"
 
 interface PageProps {
@@ -392,7 +392,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const path = `/listings/${listing.id}`
   const description = buildListingDescription(listing)
   const images = Array.isArray(listing.images)
-    ? (listing.images as unknown[]).filter((src): src is string => typeof src === 'string').slice(0, 4)
+    ? (listing.images as unknown[]).filter((src): src is string => typeof src === 'string' && src.trim() !== '').slice(0, 4)
     : []
   const title = listing.listing_type === 'need' ? `Wanted: ${listing.title}` : listing.title
 
@@ -400,19 +400,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title,
     description,
     alternates: { canonical: path },
-    openGraph: {
-      type: 'website',
-      url: path,
+    ...buildShareMetadata({
       title,
       description,
+      path,
       images: images.map((url) => ({ url, alt: listing.title })),
-    },
-    twitter: {
-      card: images.length > 0 ? 'summary_large_image' : 'summary',
-      title,
-      description,
-      images,
-    },
+    }),
   }
 }
 
