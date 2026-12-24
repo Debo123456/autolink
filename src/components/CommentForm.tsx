@@ -99,18 +99,18 @@ export default function CommentForm({ listingId }: CommentFormProps) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <MessageCircle className="h-5 w-5" />
-            Comments
+            Ask a question or make an offer
           </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="text-center py-8">
             <p className="text-muted-foreground mb-4">
-              Sign in to leave a comment or make an offer
+              Sign in or create an account to post on this listing. Questions and offers are public.
             </p>
             <Link href="/auth">
               <Button>
                 <MessageCircle className="mr-2 h-4 w-4" />
-                Sign In to Comment
+                Sign In to Ask or Offer
               </Button>
             </Link>
           </div>
@@ -124,7 +124,7 @@ export default function CommentForm({ listingId }: CommentFormProps) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <MessageCircle className="h-5 w-5" />
-          Leave a Comment
+          Ask a question or make an offer
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -133,13 +133,17 @@ export default function CommentForm({ listingId }: CommentFormProps) {
             <Label htmlFor="message">Your message</Label>
             <Textarea
               id="message"
-              placeholder="Ask a question or make an offer..."
+              placeholder="e.g., Is this still available? Which model and year is it for?"
+              aria-describedby="message-hint"
               value={formData.message}
               onChange={(e) => handleInputChange("message", e.target.value)}
               className="min-h-[100px]"
               maxLength={1000}
               required
             />
+            <p id="message-hint" className="text-xs text-muted-foreground">
+              Anyone viewing this listing can see your message and offer.
+            </p>
             <p className="text-xs text-muted-foreground">
               {formData.message.length}/1000 characters
             </p>
