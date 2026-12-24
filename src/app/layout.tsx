@@ -5,7 +5,7 @@ import { ThemeProvider } from "@/components/providers/theme-provider";
 import { ToastProvider } from "@/components/providers/toast-provider";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { getSiteUrl, SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
+import { buildShareMetadata, getSiteUrl, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE } from "@/lib/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -20,24 +20,14 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
   title: {
-    default: `${SITE_NAME} - Auto Parts Marketplace`,
+    default: SITE_TITLE,
     template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
   // No canonical/og:url here: they would be inherited by every page.
   // Pages set their own (see listings/[id]).
-  openGraph: {
-    type: "website",
-    siteName: SITE_NAME,
-    title: `${SITE_NAME} - Auto Parts Marketplace`,
-    description: SITE_DESCRIPTION,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${SITE_NAME} - Auto Parts Marketplace`,
-    description: SITE_DESCRIPTION,
-  },
+  ...buildShareMetadata({ title: SITE_TITLE, description: SITE_DESCRIPTION }),
 };
 
 export default function RootLayout({

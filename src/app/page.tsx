@@ -14,10 +14,12 @@ import FavoriteBadge from "@/components/FavoriteBadge"
 import EmptyState from "@/components/EmptyState"
 import ShareButton from "@/components/ShareButton"
 import StatusBadge from "@/components/StatusBadge"
+import { buildShareMetadata, SITE_DESCRIPTION, SITE_TITLE } from "@/lib/site"
 
 // Filtered views (?search=, ?parish=, ...) point back to the unfiltered page.
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
+  ...buildShareMetadata({ title: SITE_TITLE, description: SITE_DESCRIPTION, path: "/" }),
 }
 
 interface SearchParams extends ListingFilterParams {
