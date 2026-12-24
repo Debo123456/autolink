@@ -12,6 +12,7 @@ import Image from "next/image"
 import { Plus } from "lucide-react"
 import FavoriteBadge from "@/components/FavoriteBadge"
 import EmptyState from "@/components/EmptyState"
+import ListingsLoadError from "@/components/ListingsLoadError"
 import ShareButton from "@/components/ShareButton"
 import StatusBadge from "@/components/StatusBadge"
 
@@ -28,6 +29,7 @@ interface HomePageProps {
   searchParams: Promise<SearchParams>
 }
 
+/** Returns null when loading failed, so callers can tell a failure from "no listings". */
 async function getListings(searchParams: SearchParams) {
   const supabase = await createClient()
   
@@ -38,6 +40,12 @@ async function getListings(searchParams: SearchParams) {
   if (searchParams.favorites === 'true') {
     const { data: { user }, error: userError } = await supabase.auth.getUser()
     
+    // 4xx means signed out (no or expired session); anything else means auth is unreachable
+    if (userError && !(userError.status && userError.status >= 400 && userError.status < 500)) {
+      console.error('Error getting user for favorites:', userError)
+      return null
+    }
+
     if (userError || !user) {
       return []
     }
@@ -49,7 +57,7 @@ async function getListings(searchParams: SearchParams) {
 
     if (favoritesResult.error) {
       console.error('Error fetching favorites:', favoritesResult.error)
-      return []
+      return null
     }
 
     // Return the listings directly
@@ -62,7 +70,7 @@ async function getListings(searchParams: SearchParams) {
   if (result.error) {
     console.error('Error fetching listings:', result.error)
     console.error('Error details:', JSON.stringify(result.error, null, 2))
-    return []
+    return null
   }
 
   return result.data || []
@@ -113,6 +121,10 @@ function ListingsList({ searchParams }: { searchParams: SearchParams }) {
 
 async function ListingsContent({ searchParams }: { searchParams: SearchParams }) {
   const listings = await getListings(searchParams)
+
+  if (!listings) {
+    return <ListingsLoadError />
+  }
 
   if (listings.length === 0) {
     const hasFilters = searchParams.search || searchParams.listing_type || searchParams.parish || searchParams.min_price || searchParams.max_price
